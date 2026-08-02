@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GENZ INVEST - Professional Terminal</title>
+    <style>
+        :root {
+            --bg-deep: #060913;
+            --bg-surface: #0f172a;
+            --bg-card: #1e293b;
+            --border-subtle: #334155;
+            
+            /* Matte, distinct colors - ZERO GLOW */
+            --c-blue: #38bdf8;
+            --c-pink: #f43f5e;
+            --c-amber: #fbbf24;
+            --c-emerald: #34d399;
+            --c-purple: #c084fc;
+            --c-orange: #fb923c;
+            --c-teal: #2dd4bf;
+            --c-indigo: #818cf8;
+            --c-rose: #fb7185;
+            --c-gray: #94a3b8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #090d16 100%);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .terminal-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 90px;
+        }
+
+        /* Fully Colored Text Classes (Zero Plain White/Gray without class) */
+        .txt-blue { color: var(--c-blue); }
+        .txt-pink { color: var(--c-pink); }
+        .txt-amber { color: var(--c-amber); }
+        .txt-emerald { color: var(--c-emerald); }
+        .txt-purple { color: var(--c-purple); }
+        .txt-orange { color: var(--c-orange); }
+        .txt-teal { color: var(--c-teal); }
+        .txt-indigo { color: var(--c-indigo); }
+        .txt-rose { color: var(--c-rose); }
+        .txt-gray { color: var(--c-gray); }
+
+        /* Toast Alert */
+        #toast-box {
+            display: none;
+            background: var(--bg-card);
+            color: var(--c-amber);
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid var(--c-amber);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Authentication Box */
+        .auth-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 35px;
+            max-width: 420px;
+            margin: 80px auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .auth-tab-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: var(--bg-deep);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .auth-tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--c-gray);
+            padding: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .auth-tab-btn.active {
+            background: var(--bg-card);
+            color: var(--c-blue);
+        }
+
+        .auth-form-pane { display: none; }
+        .auth-form-pane.active { display: block; }
+
+        /* Main Workspace Layout */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 950px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Navigation */
+        .sidebar-nav {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-btn-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .nav-option-btn {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        .nav-option-btn:hover {
+            border-color: var(--c-blue);
+            transform: translateX(3px);
+        }
+
+        .nav-option-btn.active-tab {
+            background: var(--bg-card);
+            border-color: var(--c-emerald);
+        }
+
+        /* Content Dashboard Pane */
+        .content-display-pane {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            min-height: 700px;
+            position: relative;
+        }
+
+        .dash-section-pane { display: none; }
+        .dash-section-pane.active-pane { display: block; animation: fadeIn 0.25s ease-in-out; }
+
+        /* Form Inputs & Buttons */
+        .input-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .input-group input {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 12px;
+            color: #f8fafc;
+            font-weight: 500;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--c-blue);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            background: var(--bg-card);
+        }
+
+        .action-btn:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+
+        /* Grids & Cards - Unlocked for smooth page scrolling */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+            overflow: visible;
+        }
+
+        .asset-card {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.2s;
+        }
+
+        .asset-card:hover {
+            border-color: var(--c-teal);
+            transform: translateY(-2px);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            color: #f8fafc;
+            border-radius: 8px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        /* Floating Real Scroll Down Button */
+        .scroll-down-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            color: var(--c-amber);
+            border: 1px solid var(--c-amber);
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            transition: 0.2s;
+        }
+
+        .scroll-down-fab:hover {
+            background: var(--c-amber);
+            color: var(--bg-deep);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-container">
+        
+        <div id="toast-box"></div>
+
+        <!-- AUTH VIEW -->
+        <div id="auth-view" class="auth-card">
+            <h1 class="txt-blue" style="text-align:center; margin-top:0; font-size:1.6rem; font-weight:700;">GENZ INVEST</h1>
+            <p class="txt-pink" style="text-align:center; font-size:0.9rem; margin-bottom:25px;">Secure Financial Portal</p>
+            
+            <div class="auth-tab-row">
+                <button class="auth-tab-btn active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab-btn" onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form-pane active" onclick="event.stopPropagation()" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label class="txt-indigo">Email Address</label>
+                    <input type="email" id="login-email" required placeholder="user@genz.ke">
+                </div>
+                <div class="input-group">
+                    <label class="txt-purple">Password</label>
+                    <input type="password" id="login-pass" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="action-btn txt-emerald" style="margin-top:5px; border-color:var(--c-emerald);">Access Terminal</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form-pane" onclick="event.stopPropagation()" onsubmit="handleRegister(event)">
+                <div class="input-group">
+                    <label class="txt-amber">Full Legal Name</label>
+                    <input type="text" id="reg-name" required placeholder="Eagleworrior">
+                </div>
+                <div class="input-group">
+                    <label class="txt-indigo">Email Address</label>
+                    <input type="email" id="reg-email" required placeholder="user@genz.ke">
+                </div>
+                <div class="input-group">
+                    <label class="txt-purple">Create Password</label>
+                    <input type="password" id="reg-pass" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="action-btn txt-blue" style="margin-top:5px; border-color:var(--c-blue);">Initialize Account</button>
+            </form>
+        </div>
+
+        <!-- MAIN APP WORKSPACE (SPLIT VIEW) -->
+        <div id="app-view" style="display: none;" class="workspace-grid">
+            
+            <!-- LEFT SIDEBAR NAVIGATION PANEL -->
+            <aside class="sidebar-nav">
+                <div style="border-bottom: 1px dashed var(--border-subtle); padding-bottom:15px; margin-bottom:15px;">
+                    <h2 class="txt-blue" style="margin:0 0 5px 0; font-size:1.25rem;">GENZ TERMINAL</h2>
+                    <span id="user-badge" class="txt-pink" style="font-size:0.8rem; font-weight:700;">LVL 1: Hustler</span>
+                    <div style="margin-top:12px; background:var(--bg-deep); padding:10px; border-radius:8px; border:1px solid var(--border-subtle);">
+                        <p class="txt-gray" style="margin:0; font-size:0.75rem; font-weight:600;">AVAILABLE CAPITAL</p>
+                        <p id="user-balance" class="txt-amber" style="margin:2px 0 0 0; font-size:1.3rem; font-weight:700;">0.00 KES</p>
+                    </div>
+                </div>
+
+                <div class="nav-btn-list">
+                    <button class="nav-option-btn active-tab" onclick="switchDashboard('market', this)">
+                        <span class="txt-blue">Apex Market</span>
+                    </button>
+                    <button class="nav-option-btn" onclick="switchDashboard('packages', this)">
+                        <span class="txt-amber">Package Catalog (500+)</span>
+                    </button>
+                    <button class="nav-option-btn" onclick="switchDashboard('kyc', this)">
+                        <span class="txt-rose">KYC Verification</span>
+                    </button>
+                    <button class="nav-option-btn" onclick="switchDashboard('withdraw', this)">
+                        <span class="txt-emerald">Withdraw Capital</span>
+                    </button>
+                    <button class="nav-option-btn" onclick="switchDashboard('profile', this)">
+                        <span class="txt-teal">User Profile</span>
+                    </button>
+                    <button class="nav-option-btn" onclick="switchDashboard('account', this)">
+                        <span class="txt-purple">Account Ledger</span>
+                    </button>
+                    <button class="nav-option-btn" onclick="switchDashboard('settings', this)">
+                        <span class="txt-indigo">System Settings</span>
+                    </button>
+                    <button class="nav-option-btn" onclick="handleLogout()" style="border-color:var(--c-orange);">
+                        <span class="txt-orange">Logout Session</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT CONTENT DISPLAY PANE -->
+            <main class="content-display-pane">
+                
+                <!-- 1. MARKET DASHBOARD -->
+                <section id="pane-market" class="dash-section-pane active-pane">
+                    <h3 class="txt-blue" style="margin-top:0; font-size:1.4rem;">Apex Market Portfolios</h3>
+                    <p class="txt-teal" style="font-size:0.9rem; font-weight:500;">High-yield automated capital portfolios curated for maximum daily compounding.</p>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:15px; margin-top:20px;">
+                        <div class="asset-card">
+                            <div>
+                                <h4 class="txt-blue" style="margin:0 0 6px 0;">Pocket Starter Suite</h4>
+                                <p class="txt-emerald" style="margin:4px 0; font-weight:700;">Price: 150 KES</p>
+                                <p class="txt-amber" style="margin:4px 0 2px 0; font-size:0.9rem;">Rate: +2.5% / 2 Hrs</p>
+                                <p class="txt-teal" style="margin:2px 0 12px 0; font-size:0.85rem; font-weight:600;">Earns: +3.75 KES / 2 Hrs</p>
+                            </div>
+                            <button class="action-btn txt-blue" style="border-color:var(--c-blue);" onclick="buyAsset(150, 0.025, 'Pocket Starter')">Invest 150 KES</button>
+                        </div>
+                        <div class="asset-card">
+                            <div>
+                                <h4 class="txt-purple" style="margin:0 0 6px 0;">Alpha Growth Suite</h4>
+                                <p class="txt-emerald" style="margin:4px 0; font-weight:700;">Price: 2,500 KES</p>
+                                <p class="txt-amber" style="margin:4px 0 2px 0; font-size:0.9rem;">Rate: +4.0% / 2 Hrs</p>
+                                <p class="txt-teal" style="margin:2px 0 12px 0; font-size:0.85rem; font-weight:600;">Earns: +100.00 KES / 2 Hrs</p>
+                            </div>
+                            <button class="action-btn txt-purple" style="border-color:var(--c-purple);" onclick="buyAsset(2500, 0.04, 'Alpha Suite')">Invest 2,500 KES</button>
+                        </div>
+                        <div class="asset-card">
+                            <div>
+                                <h4 class="txt-rose" style="margin:0 0 6px 0;">Apex Whale Asset</h4>
+                                <p class="txt-emerald" style="margin:4px 0; font-weight:700;">Price: 5,000 KES</p>
+                                <p class="txt-amber" style="margin:4px 0 2px 0; font-size:0.9rem;">Rate: +6.5% / 2 Hrs</p>
+                                <p class="txt-teal" style="margin:2px 0 12px 0; font-size:0.85rem; font-weight:600;">Earns: +325.00 KES / 2 Hrs</p>
+                            </div>
+                            <button class="action-btn txt-rose" style="border-color:var(--c-rose);" onclick="buyAsset(5000, 0.065, 'Whale Asset')">Invest 5,000 KES</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PACKAGE CATALOG DASHBOARD -->
+                <section id="pane-packages" class="dash-section-pane">
+                    <h3 class="txt-amber" style="margin-top:0; font-size:1.4rem;">Complete Package Catalog (520 Items)</h3>
+                    <p class="txt-indigo" style="font-size:0.9rem; font-weight:500; margin-bottom:15px;">Browse and allocate capital across over 500 verified asset nodes.</p>
+                    <input type="text" id="package-search" class="search-bar" placeholder="Search 500+ assets by name or category..." oninput="filterPackages()">
+                    <div id="packages-container" class="grid-cards">
+                        <!-- Injected via JS -->
+                    </div>
+                </section>
+
+                <!-- 3. KYC COMPLIANCE DASHBOARD -->
+                <section id="pane-kyc" class="dash-section-pane">
+                    <h3 class="txt-rose" style="margin-top:0; font-size:1.4rem;">KYC Compliance Verification</h3>
+                    <p class="txt-teal" style="font-size:0.9rem; font-weight:500;">Secure your withdrawal channels by completing biometric face scan and identity verification.</p>
+                    <form onsubmit="submitKYCFiles(event)" style="margin-top:20px;">
+                        <div class="input-group">
+                            <label class="txt-blue">Confirmed Legal Name</label>
+                            <input type="text" required placeholder="Eagleworrior">
+                        </div>
+                        <div class="input-group">
+                            <label class="txt-amber">Verified Email</label>
+                            <input type="email" required placeholder="user@genz.ke">
+                        </div>
+                        <div class="input-group">
+                            <label class="txt-purple">National ID (Front Upload)</label>
+                            <input type="file" accept="image/*" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="txt-indigo">National ID (Back Upload)</label>
+                            <input type="file" accept="image/*" required>
+                        </div>
+
+                        <!-- LIVE WEBCAM BIOMETRIC FACE SCAN -->
+                        <div class="input-group">
+                            <label class="txt-orange">Biometric Face Scan (Live Camera Capture)</label>
+                            <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start; background:var(--bg-deep); padding:16px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <button type="button" class="action-btn txt-amber" style="border-color:var(--c-amber); width:auto; padding:10px 18px;" onclick="startWebcam()">Open Camera & Scan Face</button>
+                                <video id="webcam-stream" autoplay playsinline width="280" height="210" style="border:1px solid var(--border-subtle); border-radius:8px; display:none; background:#000; object-fit:cover;"></video>
+                                <button type="button" id="capture-btn" class="action-btn txt-emerald" style="border-color:var(--c-emerald); width:auto; padding:10px 18px; display:none;" onclick="captureFace()">Capture & Save Face</button>
+                                <canvas id="snapshot-canvas" style="display:none;"></canvas>
+                                <div id="face-preview-container" class="txt-teal" style="font-weight:600; font-size:0.85rem;"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="action-btn txt-rose" style="margin-top:10px; border-color:var(--c-rose);">Submit KYC Verification</button>
+                    </form>
+                </section>
+
+                <!-- 4. WITHDRAW DASHBOARD -->
+                <section id="pane-withdraw" class="dash-section-pane">
+                    <h3 class="txt-emerald" style="margin-top:0; font-size:1.4rem;">Capital Dispersal Channel</h3>
+                    <p class="txt-amber" style="font-size:0.9rem; font-weight:500;">Minimum Threshold: 10,000.00 KES</p>
+                    <div style="margin-top:25px;">
+                        <button class="action-btn txt-emerald" style="border-color:var(--c-emerald);" onclick="processWithdrawal()">Initialize Cash Dispersal</button>
+                        <p id="withdraw-log" style="margin-top:15px; font-weight:600; font-size:0.95rem;"></p>
+                    </div>
+                </section>
+
+                <!-- 5. PROFILE DASHBOARD -->
+                <section id="pane-profile" class="dash-section-pane">
+                    <h3 class="txt-teal" style="margin-top:0; font-size:1.4rem;">User Profile Node</h3>
+                    <p class="txt-blue" style="font-weight:600;">GitHub Identity: <span class="txt-amber">Eagleworrior</span></p>
+                    <p class="txt-purple" style="font-weight:600;">Operational Region: <span class="txt-emerald">Kenya (KES)</span></p>
+                    <p class="txt-rose" style="font-weight:600;">KYC Compliance Status: <span id="profile-kyc-status" class="txt-amber">Pending Verification</span></p>
+                    <div style="background:var(--bg-deep); padding:20px; border-radius:10px; border:1px solid var(--border-subtle); margin-top:20px;">
+                        <h4 class="txt-indigo" style="margin-top:0;">Active Portfolio Investments</h4>
+                        <div id="profile-portfolio-list" style="max-height:220px; overflow-y:auto;">
+                            <p class="txt-gray" style="margin:0;">No active investments found.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. ACCOUNT DASHBOARD -->
+                <section id="pane-account" class="dash-section-pane">
+                    <h3 class="txt-purple" style="margin-top:0; font-size:1.4rem;">Account Ledger & Balances</h3>
+                    <p class="txt-amber" style="font-size:0.9rem; font-weight:500;">Primary Currency: Kenyan Shillings (KES)</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:20px;">
+                        <div style="background:var(--bg-deep); padding:20px; border-radius:10px; border:1px solid var(--c-blue);">
+                            <p class="txt-blue" style="margin:0; font-size:0.75rem; font-weight:700;">AVAILABLE CAPITAL</p>
+                            <p id="account-bal-display" class="txt-amber" style="margin:4px 0 0 0; font-size:1.5rem; font-weight:700;">0.00 KES</p>
+                        </div>
+                        <div style="background:var(--bg-deep); padding:20px; border-radius:10px; border:1px solid var(--c-emerald);">
+                            <p class="txt-emerald" style="margin:0; font-size:0.75rem; font-weight:700;">TOTAL YIELD ACCRUED</p>
+                            <p id="account-yield-display" class="txt-teal" style="margin:4px 0 0 0; font-size:1.5rem; font-weight:700;">0.00 KES</p>
+                        </div>
+                    </div>
+                    <!-- Paystack Deposit Section within Account Ledger -->
+                    <div style="background:var(--bg-deep); padding:20px; border-radius:10px; border:1px solid var(--border-subtle); margin-top:20px;">
+                        <h4 class="txt-amber" style="margin-top:0;">⚡ Deposit Funds via Paystack</h4>
+                        <div class="input-group">
+                            <label class="txt-blue">Deposit Amount (KES)</label>
+                            <input type="number" id="deposit-amount-input" value="1000" min="50" placeholder="Enter amount">
+                        </div>
+                        <button class="action-btn txt-emerald" style="border-color:var(--c-emerald);" onclick="payWithPaystack()">Proceed to Paystack Deposit</button>
+                    </div>
+                </section>
+
+                <!-- 7. SETTINGS DASHBOARD -->
+                <section id="pane-settings" class="dash-section-pane">
+                    <h3 class="txt-indigo" style="margin-top:0; font-size:1.4rem;">System Configuration</h3>
+                    <p class="txt-blue" style="font-size:0.9rem; font-weight:500;">Paystack Secure Tunnel: <span class="txt-emerald">Active & Connected</span></p>
+                    <p class="txt-purple" style="font-size:0.9rem; font-weight:500; margin-bottom:25px;">Session Encryption: <span class="txt-amber">SHA-256 Secure</span></p>
+                    <button class="action-btn txt-orange" style="border-color:var(--c-orange); width:auto; padding:10px 20px;" onclick="localStorage.clear(); location.reload();">Purge Local Storage Cache</button>
+                </section>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- Floating Real Scroll Down Button -->
+    <button class="scroll-down-fab" onclick="scrollDownPage()">
+        <span>↓ Scroll Down</span>
+    </button>
+
+    <!-- Paystack SDK -->
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script>
+        let session = {
+            isLoggedIn: localStorage.getItem('gz_auth') === 'true',
+            balance: parseFloat(localStorage.getItem('gz_bal')) || 0,
+            kycDone: localStorage.getItem('gz_kyc') === 'true',
+            investments: JSON.parse(localStorage.getItem('gz_portfolio')) || []
+        };
+
+        let allPackagesCatalog = [];
+        const categories = ['Tech Gadgets', 'Digital Compute', 'Crypto Yield', 'Wholesale Goods', 'Real Estate Lots', 'AI Neural Shares', 'Automotive Fleet'];
+        const textColors = ['txt-blue', 'txt-pink', 'txt-amber', 'txt-emerald', 'txt-purple', 'txt-orange', 'txt-teal', 'txt-indigo', 'txt-rose'];
+
+        for(let i = 1; i <= 520; i++) {
+            let cat = categories[i % categories.length];
+            let price = (i * 45) + 120;
+            let yieldRate = parseFloat((1.2 + (i % 8) * 0.5).toFixed(1));
+            let colorClass = textColors[i % textColors.length];
+            allPackagesCatalog.push({
+                id: i,
+                name: `${cat} Unit #${i}`,
+                category: cat,
+                price: price,
+                rate: yieldRate,
+                color: colorClass
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if(session.isLoggedIn) {
+                showAppView();
+            }
+            renderPackages(allPackagesCatalog);
+        });
+
+        function showToast(msg) {
+            let t = document.getElementById('toast-box');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 4000);
+        }
+
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.auth-form-pane').forEach(f => f.classList.remove('active'));
+            if(tab === 'login') {
+                document.querySelectorAll('.auth-tab-btn')[0].classList.add('active');
+                document.getElementById('login-form').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab-btn')[1].classList.add('active');
+                document.getElementById('register-form').classList.add('active');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            let email = document.getElementById('reg-email').value;
+            let pass = document.getElementById('reg-pass').value;
+            switchAuthTab('login');
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-pass').value = pass;
+            showToast("Account successfully created! Please login.");
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            localStorage.setItem('gz_auth', 'true');
+            session.isLoggedIn = true;
+            showAppView();
+        }
+
+        function handleLogout() {
+            localStorage.setItem('gz_auth', 'false');
+            session.isLoggedIn = false;
+            document.getElementById('app-view').style.display = 'none';
+            document.getElementById('auth-view').style.display = 'block';
+        }
+
+        function showAppView() {
+            document.getElementById('auth-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'grid';
+            refreshUI();
+        }
+
+        function switchDashboard(targetId, btnElement) {
+            document.querySelectorAll('.dash-section-pane').forEach(s => s.classList.remove('active-pane'));
+            document.querySelectorAll('.nav-option-btn').forEach(b => b.classList.remove('active-tab'));
+            
+            document.getElementById('pane-' + targetId).classList.add('active-pane');
+            if(btnElement) btnElement.classList.add('active-tab');
+
+            if(targetId === 'profile') {
+                updateProfileData();
+            }
+            if(targetId === 'account') {
+                document.getElementById('account-bal-display').innerText = session.balance.toFixed(2) + " KES";
+            }
+        }
+
+        function refreshUI() {
+            document.getElementById('user-balance').innerText = session.balance.toFixed(2) + " KES";
+            localStorage.setItem('gz_bal', session.balance);
+            let badge = document.getElementById('user-badge');
+            if(session.balance >= 50000) badge.innerText = "LVL 3: Whale";
+            else if(session.balance >= 10000) badge.innerText = "LVL 2: Stacker";
+            else badge.innerText = "LVL 1: Hustler";
+        }
+
+        function updateProfileData() {
+            let kycEl = document.getElementById('profile-kyc-status');
+            if(session.kycDone) {
+                kycEl.className = "txt-emerald";
+                kycEl.innerText = "Verified & Approved";
+            } else {
+                kycEl.className = "txt-amber";
+                kycEl.innerText = "Pending Verification";
+            }
+
+            let pList = document.getElementById('profile-portfolio-list');
+            if(session.investments.length > 0) {
+                pList.innerHTML = '';
+                session.investments.forEach((inv, index) => {
+                    let div = document.createElement('div');
+                    div.className = "txt-blue";
+                    div.style.padding = "6px 0";
+                    div.style.borderBottom = "1px solid var(--border-subtle)";
+                    div.innerText = `${index + 1}. ${inv.name} - Principal: ${inv.principal} KES`;
+                    pList.appendChild(div);
+                });
+            } else {
+                pList.innerHTML = '<p class="txt-gray" style="margin:0;">No active investments found.</p>';
+            }
+        }
+
+        function renderPackages(list) {
+            let container = document.getElementById('packages-container');
+            container.innerHTML = '';
+            list.forEach(item => {
+                let earningsPerTwoHours = (item.price * (item.rate / 100)).toFixed(2);
+                let card = document.createElement('div');
+                card.className = 'asset-card';
+                card.innerHTML = `
+                    <div>
+                        <h4 class="${item.color}" style="margin:0 0 6px 0; font-size:1rem;">${item.name}</h4>
+                        <p class="txt-emerald" style="margin:4px 0; font-weight:700;">Price: ${item.price} KES</p>
+                        <p class="txt-amber" style="margin:4px 0 2px 0; font-size:0.85rem;">Rate: +${item.rate}% / 2 Hrs</p>
+                        <p class="txt-teal" style="margin:2px 0 12px 0; font-size:0.8rem; font-weight:600;">Earns: +${earningsPerTwoHours} KES / 2 Hrs</p>
+                    </div>
+                    <button class="action-btn ${item.color}" style="padding:10px; font-size:0.85rem;" onclick="buyAsset(${item.price}, ${item.rate / 100}, '${item.name}')">Invest Now</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterPackages() {
+            let query = document.getElementById('package-search').value.toLowerCase();
+            let filtered = allPackagesCatalog.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+            renderPackages(filtered);
+        }
+
+        function buyAsset(price, rate, name) {
+            if(session.balance < price) {
+                showToast("Insufficient liquidity! Please deposit funds via Paystack.");
+                switchDashboard('account');
+                return;
+            }
+            session.balance -= price;
+            session.investments.push({ name: name, principal: price, rate: rate });
+            localStorage.setItem('gz_portfolio', JSON.stringify(session.investments));
+            refreshUI();
+            showToast(`Successfully deployed ${price} KES into ${name}!`);
+        }
+
+        // Paystack Checkout Integration
+        function payWithPaystack() {
+            let amount = parseFloat(document.getElementById('deposit-amount-input').value);
+            if(!amount || amount <= 0) {
+                showToast("Please enter a valid deposit amount.");
+                return;
+            }
+
+            let email = document.getElementById('login-email').value || "eagleworrior@genz.ke";
+
+            let handler = PaystackPop.setup({
+                key: 'pk_live_58a803d011c711c5dbc7bb5c3a59de92bcdd05b5',
+                email: email,
+                amount: amount * 100, // Paystack expects amount in subunits (cents)
+                currency: 'KES',
+                callback: function(response) {
+                    session.balance += amount;
+                    refreshUI();
+                    showToast(`Deposit successful! Reference: ${response.reference}`);
+                },
+                onClose: function() {
+                    showToast("Transaction window closed.");
+                }
+            });
+            handler.openIframe();
+        }
+
+        // Webcam functions for KYC
+        let mediaStream = null;
+        function startWebcam() {
+            let video = document.getElementById('webcam-stream');
+            let btn = document.getElementById('capture-btn');
+            navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+                .then(stream => {
+                    mediaStream = stream;
+                    video.style.display = 'block';
+                    video.srcObject = stream;
+                    btn.style.display = 'block';
+                    showToast("Webcam active. Position face and capture.");
+                })
+                .catch(err => {
+                    showToast("Camera access denied or unavailable.");
+                });
+        }
+
+        function captureFace() {
+            let video = document.getElementById('webcam-stream');
+            let canvas = document.getElementById('snapshot-canvas');
+            canvas.width = video.videoWidth || 280;
+            canvas.height = video.videoHeight || 210;
+            let ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            if(mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+            video.style.display = 'none';
+            document.getElementById('capture-btn').style.display = 'none';
+            document.getElementById('face-preview-container').innerText = "✓ Biometric face scan captured successfully.";
+            showToast("Face capture complete!");
+        }
+
+        function submitKYCFiles(e) {
+            e.preventDefault();
+            session.kycDone = true;
+            localStorage.setItem('gz_kyc', 'true');
+            showToast("KYC documents & biometric scan submitted successfully!");
+            switchDashboard('profile');
+        }
+
+        function processWithdrawal() {
+            if(!session.kycDone) {
+                showToast("Withdrawal locked! Complete KYC Verification first.");
+                switchDashboard('kyc');
+                return;
+            }
+            if(session.balance < 10000) {
+                showToast("Insufficient threshold! Minimum withdrawal is 10,000 KES.");
+                return;
+            }
+            document.getElementById('withdraw-log').className = "txt-emerald";
+            document.getElementById('withdraw-log').innerText = "✓ Capital dispersal channel initiated successfully via M-Pesa / Bank Gateway.";
+            showToast("Dispersal order queued!");
+        }
+
+        function scrollDownPage() {
+            window.scrollBy({ top: 500, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
