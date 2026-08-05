@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GENZ INVEST - Premium Goods Portal</title>
+    <!-- Premium Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --bg-surface: #0f172a;
+            --bg-card: #1e293b;
+            --border-subtle: #334155;
+            
+            /* Modern Financial Palette */
+            --c-blue: #38bdf8;
+            --c-pink: #f43f5e;
+            --c-amber: #fbbf24;
+            --c-emerald: #10b981;
+            --c-purple: #a855f7;
+            --c-orange: #f97316;
+            --c-teal: #14b8a6;
+            --c-indigo: #6366f1;
+            --c-rose: #f43f5e;
+            --c-gray: #94a3b8;
+            --c-white: #f8fafc;
+
+            /* Gradient Presets */
+            --grad-blue: linear-gradient(135deg, #38bdf8 0%, #1e40af 100%);
+            --grad-gold: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            --grad-green: linear-gradient(135deg, #10b981 0%, #064e3b 100%);
+            --grad-purple: linear-gradient(135deg, #a855f7 0%, #581c87 100%);
+
+            --nav-height: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-deep);
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--c-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+        }
+
+        /* Fully Colored Text Classes */
+        .txt-blue { color: var(--c-blue); }
+        .txt-pink { color: var(--c-pink); }
+        .txt-amber { color: var(--c-amber); }
+        .txt-emerald { color: var(--c-emerald); }
+        .txt-purple { color: var(--c-purple); }
+        .txt-orange { color: var(--c-orange); }
+        .txt-teal { color: var(--c-teal); }
+        .txt-indigo { color: var(--c-indigo); }
+        .txt-rose { color: var(--c-rose); }
+        .txt-gray { color: var(--c-gray); }
+
+        /* Animated Logo Component */
+        .logo-box {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+        }
+
+        .logo-circle {
+            position: absolute;
+            width: 100%; height: 100%;
+            border: 3px solid var(--c-blue);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--c-blue);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .logo-trend {
+            position: absolute;
+            bottom: 12px; right: 12px;
+            width: 18px; height: 18px;
+            background: var(--c-emerald);
+            clip-path: polygon(0 100%, 100% 0, 100% 100%);
+            animation: slideUp 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(56, 189, 248, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(5px); opacity: 0; }
+            50% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-5px); opacity: 0; }
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: calc(var(--nav-height) + 20px);
+        }
+
+        /* Authentication Screens */
+        .auth-screen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-deep);
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 25px;
+            transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .auth-card {
+            background: var(--bg-surface);
+            padding: 45px 30px;
+            border-radius: 35px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        /* Professional Input Fields */
+        .auth-input {
+            background: var(--bg-deep);
+            border: 1.5px solid var(--border-subtle);
+            padding: 18px 24px;
+            border-radius: 18px;
+            width: 100%;
+            color: var(--c-amber); /* Default typing color */
+            font-weight: 800;
+            font-size: 1.1rem;
+            font-family: inherit;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--c-blue);
+            color: var(--c-blue); /* Changes color on focus */
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+        }
+
+        .auth-input::placeholder { color: #475569; font-weight: 600; }
+
+        .auth-btn {
+            background: var(--grad-blue);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 18px;
+            font-weight: 900;
+            width: 100%;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 30px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(30, 64, 175, 0.3);
+        }
+
+        .auth-switch {
+            margin-top: 25px;
+            color: var(--c-gray);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .auth-switch span { color: var(--c-blue); cursor: pointer; text-decoration: underline; }
+
+        /* App UI */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--bg-surface);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .wallet-card {
+            background: var(--grad-blue);
+            margin: 20px;
+            padding: 28px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.25);
+            color: white;
+            text-align: center;
+        }
+
+        .wallet-balance {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 10px 0;
+            font-family: 'Montserrat', sans-serif;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        /* Goods Layout */
+        .goods-tabs {
+            display: flex;
+            gap: 10px;
+            padding: 0 20px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            scrollbar-width: none;
+        }
+        .goods-tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 20px;
+            border-radius: 12px;
+            color: var(--c-gray);
+            font-weight: 800;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--c-blue);
+            color: var(--bg-deep);
+            border-color: var(--c-blue);
+        }
+
+        .goods-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 0 20px;
+        }
+
+        .item-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 5px;
+            background: var(--item-color, var(--c-blue));
+        }
+
+        .item-info { display: flex; flex-direction: column; gap: 5px; }
+        .item-name { font-weight: 900; font-size: 1.1rem; }
+        .item-profit { color: var(--c-emerald); font-weight: 800; font-size: 0.85rem; }
+
+        .item-action { text-align: right; }
+        .item-price { font-weight: 900; font-size: 1rem; margin-bottom: 5px; }
+        .buy-btn {
+            background: var(--item-color, var(--c-blue));
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .buy-btn:active { transform: scale(0.95); }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: var(--nav-height);
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 2000;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: var(--c-gray); flex: 1; font-weight: 800;
+            cursor: pointer;
+        }
+        .nav-item.active { color: var(--c-blue); }
+        .nav-icon { font-size: 1.5rem; }
+        .nav-label { font-size: 0.65rem; text-transform: uppercase; }
+
+        /* Section visibility */
+        .section-pane { display: none; animation: fadeIn 0.4s ease-out; }
+        .section-pane.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-box"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-view" class="auth-screen">
+        <div class="auth-card">
+            <div class="logo-box">
+                <div class="logo-circle">G</div>
+                <div class="logo-trend"></div>
+            </div>
+            <h1 class="txt-blue">Welcome Back</h1>
+            <p class="txt-gray" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 30px;">Access your Genz Invest Assets</p>
+
+            <form onsubmit="handleLogin(event)">
+                <input type="email" id="login-email" class="auth-input" required placeholder="Identity Email">
+                <input type="password" id="login-pass" class="auth-input" style="color: var(--c-pink)" required placeholder="Security Key">
+                <button type="submit" class="auth-btn">Authorize Session</button>
+            </form>
+
+            <div class="auth-switch">New to Genz? <span onclick="showRegister()">Initialize Account</span></div>
+        </div>
+    </div>
+
+    <!-- REGISTER SCREEN -->
+    <div id="register-view" class="auth-screen" style="transform: translateX(100%);">
+        <div class="auth-card">
+            <div class="logo-box">
+                <div class="logo-circle" style="color: var(--c-emerald); border-color: var(--c-emerald);">G</div>
+                <div class="logo-trend"></div>
+            </div>
+            <h1 class="txt-emerald">Initialize</h1>
+            <p class="txt-gray" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 30px;">Start your asset journey</p>
+
+            <form onsubmit="handleRegister(event)">
+                <input type="text" class="auth-input" style="color: var(--c-indigo)" required placeholder="Full Legal Name">
+                <input type="email" class="auth-input" required placeholder="Registry Email">
+                <input type="password" class="auth-input" style="color: var(--c-pink)" required placeholder="Creation Password">
+                <button type="submit" class="auth-btn" style="background: var(--grad-green);">Initialize Account</button>
+            </form>
+
+            <div class="auth-switch">Already linked? <span onclick="showLogin()">Back to Login</span></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app-view" style="display: none;" class="app-container">
+
+        <header class="app-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div style="width:25px; height:25px; border:2px solid var(--c-blue); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.6rem; font-weight:900; color:var(--c-blue);">G</div>
+                <span style="font-weight:900; color:var(--c-blue); font-size:0.9rem;">GENZ INVEST</span>
+            </div>
+            <div id="user-badge" class="txt-pink" style="font-size:0.6rem; font-weight:900; background:rgba(244, 63, 94, 0.1); padding:4px 10px; border-radius:10px;">LVL 1: HUSTLER</div>
+        </header>
+
+        <!-- 1. HOME -->
+        <section id="pane-home" class="section-pane active">
+            <div class="wallet-card">
+                <p style="font-size:0.75rem; font-weight:800; opacity:0.8; letter-spacing:0.1em;">TOTAL CAPITAL VALUE</p>
+                <p id="user-balance" class="wallet-balance">0.00 KES</p>
+                <button onclick="switchTab('withdraw')" style="width:100%; background:rgba(255,255,255,0.15); border:none; padding:15px; border-radius:15px; color:white; font-weight:900; font-size:0.8rem; margin-top:10px;">DISPERSE PROFITS</button>
+            </div>
+
+            <div style="padding: 0 20px;">
+                <h3 style="font-size:1.1rem; margin-bottom:15px; color:var(--c-white);">Featured Goods</h3>
+                <div class="goods-list" id="featured-goods">
+                    <!-- Injected -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. GOODS CATALOG -->
+        <section id="pane-goods" class="section-pane">
+            <div style="padding: 20px;">
+                <h2 class="txt-white" style="font-size:1.5rem; margin-bottom:5px;">Goods Store</h2>
+                <p class="txt-gray" style="font-size:0.8rem; font-weight:700; margin-bottom:20px;">Buy items to begin 2-hour profit cycle</p>
+            </div>
+
+            <div class="goods-tabs" id="category-tabs">
+                <button class="tab-btn active" onclick="filterCategory('All', this)">All Items</button>
+                <!-- Categories injected -->
+            </div>
+
+            <div class="goods-list" id="full-catalog">
+                <!-- Injected -->
+            </div>
+        </section>
+
+        <!-- 3. MY ASSETS -->
+        <section id="pane-assets" class="section-pane">
+            <div style="padding: 20px;">
+                <h2 class="txt-white" style="font-size:1.5rem; margin-bottom:5px;">My Assets</h2>
+                <p class="txt-gray" style="font-size:0.8rem; font-weight:700;">Your active items yielding profit</p>
+            </div>
+            <div class="goods-list" id="my-investments">
+                <p class="txt-gray" style="text-align:center; padding:50px; font-weight:700;">No items purchased yet.</p>
+            </div>
+        </section>
+
+        <!-- 4. PROFILE -->
+        <section id="pane-profile" class="section-pane">
+            <div style="padding:25px; margin:20px; background:var(--bg-surface); border-radius:25px; border:1px solid var(--border-subtle); text-align:center;">
+                <div style="width:70px; height:70px; background:var(--grad-blue); border-radius:50%; margin:0 auto 15px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:900;">E</div>
+                <h2 class="txt-white">Eagleworrior</h2>
+                <p class="txt-emerald" style="font-size:0.7rem; font-weight:900; margin-top:5px;">✓ VERIFIED IDENTITY</p>
+
+                <div style="margin-top:30px; display:flex; flex-direction:column; gap:12px; text-align:left;">
+                    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+                        <span class="txt-gray" style="font-size:0.8rem; font-weight:700;">REGION</span>
+                        <span class="txt-white" style="font-size:0.8rem; font-weight:800;">KENYA (KES)</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+                        <span class="txt-gray" style="font-size:0.8rem; font-weight:700;">AUTH KEY</span>
+                        <span class="txt-emerald" style="font-size:0.8rem; font-weight:800;">AES-256-ACTIVE</span>
+                    </div>
+                </div>
+
+                <button class="auth-btn" onclick="handleLogout()" style="background:rgba(244, 63, 94, 0.15); border:1px solid var(--c-rose); color:var(--c-rose);">EJECT SESSION</button>
+            </div>
+        </section>
+
+        <!-- WITHDRAW MODAL -->
+        <section id="pane-withdraw" class="section-pane">
+            <div style="padding:20px;">
+                <h3 class="txt-orange" style="font-size:1.5rem; margin-top:15px;">Dispersal</h3>
+                <p class="txt-gray" style="font-size:0.8rem; font-weight:600; margin-bottom:20px;">Minimum Threshold: 10,000 KES</p>
+                <div style="background:var(--bg-surface); padding:25px; border-radius:24px; border:1px solid var(--border-subtle); text-align:center;">
+                    <p id="withdraw-log" class="txt-gray" style="margin-bottom:20px; font-weight:700;">Items must complete 2-hour cycles.</p>
+                    <button onclick="processWithdrawal()" class="auth-btn" style="background:var(--c-emerald); color:white; margin-top:0;">INITIATE DISPERSAL</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home', this)">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('goods', this)">
+                <span class="nav-icon">🎁</span>
+                <span class="nav-label">Store</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('assets', this)">
+                <span class="nav-icon">💼</span>
+                <span class="nav-label">Assets</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('profile', this)">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Me</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script>
+        let session = {
+            isLoggedIn: localStorage.getItem('gz_auth') === 'true',
+            balance: parseFloat(localStorage.getItem('gz_bal')) || 0,
+            investments: JSON.parse(localStorage.getItem('gz_portfolio')) || []
+        };
+
+        const goodsCategories = [
+            { name: 'Energy Reserves', color: 'var(--c-blue)', prefix: 'Strategic Crude', suffix: 'Stock' },
+            { name: 'Digital Clusters', color: 'var(--c-amber)', prefix: 'BTC Mining', suffix: 'Node' },
+            { name: 'Luxury Vaults', color: 'var(--c-purple)', prefix: 'Premium Jewelry', suffix: 'Lot' },
+            { name: 'Industrial Units', color: 'var(--c-rose)', prefix: 'Steel Foundry', suffix: 'Batch' }
+        ];
+
+        let catalog = [];
+
+        // Generate 60 diverse items with "Nice Names"
+        const niceWords = ["Alpha", "Elite", "Prime", "Global", "Apex", "Zenith", "Titan", "Vanguard", "Summit", "Oracle"];
+
+        for(let i = 0; i < 60; i++) {
+            const catObj = goodsCategories[i % goodsCategories.length];
+            const price = 150 + (i * i * 38);
+            const rate = parseFloat((3 + (i / 60) * 12).toFixed(1));
+            const profit = (price * (rate / 100)).toFixed(2);
+            const word = niceWords[i % niceWords.length];
+
+            catalog.push({
+                id: i,
+                name: `${word} ${catObj.prefix} ${catObj.suffix}`,
+                category: catObj.name,
+                color: catObj.color,
+                price: price,
+                rate: rate,
+                profit: profit
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if(session.isLoggedIn) showApp();
+            setupCategories();
+            renderGoods('All');
+            renderFeatured();
+        });
+
+        function setupCategories() {
+            const container = document.getElementById('category-tabs');
+            goodsCategories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn';
+                btn.innerText = cat.name;
+                btn.onclick = (e) => filterCategory(cat.name, e.target);
+                container.appendChild(btn);
+            });
+        }
+
+        function renderGoods(filter) {
+            const container = document.getElementById('full-catalog');
+            const items = filter === 'All' ? catalog : catalog.filter(c => c.category === filter);
+
+            container.innerHTML = items.map(item => `
+                <div class="item-card" style="--item-color: ${item.color}">
+                    <div class="item-info">
+                        <span class="item-name" style="color: ${item.color}">${item.name}</span>
+                        <span class="item-profit">+${item.profit} KES 每 2 Hours</span>
+                    </div>
+                    <div class="item-action">
+                        <div class="item-price">${item.price.toLocaleString()} KES</div>
+                        <button class="buy-btn" onclick="buyItem(${item.id})">BUY NOW</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeatured() {
+            const container = document.getElementById('featured-goods');
+            const items = [catalog[0], catalog[12], catalog[28]];
+            container.innerHTML = items.map(item => `
+                <div class="item-card" style="--item-color: ${item.color}">
+                    <div class="item-info">
+                        <span class="item-name" style="color: ${item.color}">${item.name}</span>
+                        <span class="item-profit">+${item.profit} KES / 2Hrs</span>
+                    </div>
+                    <div class="item-action">
+                        <div class="item-price">${item.price.toLocaleString()} KES</div>
+                        <button class="buy-btn" onclick="buyItem(${item.id})">BUY</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(cat, el) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderGoods(cat);
+        }
+
+        function switchTab(id, el) {
+            document.querySelectorAll('.section-pane').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('pane-' + id);
+            if(target) target.classList.add('active');
+
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+            if(id === 'assets') renderMyAssets();
+        }
+
+        // DIRECT PAYSTACK PURCHASE LOGIC
+        function buyItem(id) {
+            const item = catalog.find(c => c.id === id);
+
+            PaystackPop.setup({
+                key: 'pk_live_58a803d011c711c5dbc7bb5c3a59de92bcdd05b5',
+                email: 'investor@genz.ke',
+                amount: item.price * 100, // Price locked for this item
+                currency: 'KES',
+                callback: (res) => {
+                    // Success! Official item activation
+                    session.investments.push({ ...item, date: Date.now(), ref: res.reference });
+                    localStorage.setItem('gz_portfolio', JSON.stringify(session.investments));
+
+                    // Add profit to balance immediately for UX feel or keep 2-hour logic
+                    showToast(`Purchase Success! ${item.name} is now active.`);
+                    switchTab('assets');
+                },
+                onClose: () => showToast("Purchase Cancelled.")
+            }).openIframe();
+        }
+
+        function renderMyAssets() {
+
+            const container = document.getElementById('my-investments');
+            if(!session.investments.length) {
+                container.innerHTML = '<p class="txt-gray" style="text-align:center; padding:50px; font-weight:700;">No items purchased yet.</p>';
+                return;
+            }
+            container.innerHTML = session.investments.map(i => `
+                <div class="item-card" style="--item-color: ${i.color}">
+                    <div class="item-info">
+                        <span class="item-name txt-white">${i.name}</span>
+                        <span class="item-profit">Yielding +${i.profit} KES / 2Hrs</span>
+                    </div>
+                    <div class="item-action">
+                        <div class="item-price">${i.price.toLocaleString()} KES</div>
+                        <span class="txt-emerald" style="font-size:0.6rem; font-weight:900;">ACTIVE FLOW</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast-box');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 4000);
+        }
+
+        function showRegister() {
+            document.getElementById('login-view').style.transform = 'translateX(-100%)';
+            document.getElementById('register-view').style.transform = 'translateX(0)';
+        }
+
+        function showLogin() {
+            document.getElementById('login-view').style.transform = 'translateX(0)';
+            document.getElementById('register-view').style.transform = 'translateX(100%)';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            localStorage.setItem('gz_auth', 'true');
+            session.isLoggedIn = true;
+            showApp();
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            showToast("Account Initialized!");
+            showLogin();
+        }
+
+        function handleLogout() {
+            localStorage.setItem('gz_auth', 'false');
+            location.reload();
+        }
+
+        function showApp() {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('register-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'block';
+            refreshUI();
+        }
+
+        function refreshUI() {
+            const balEl = document.getElementById('user-balance');
+            if(balEl) balEl.innerText = session.balance.toLocaleString() + ".00 KES";
+            localStorage.setItem('gz_bal', session.balance);
+            const badge = document.getElementById('user-badge');
+            if(badge) {
+                if(session.balance >= 100000) badge.innerText = "LVL 3: WHALE";
+                else if(session.balance >= 20000) badge.innerText = "LVL 2: STACKER";
+                else badge.innerText = "LVL 1: HUSTLER";
+            }
+        }
+
+        function processWithdrawal() {
+            if(session.balance < 10000) return showToast("Minimum 10,000 KES required.");
+            showToast("Dispersal Order Initialized.");
+        }
+    </script>
+</body>
+</html>
